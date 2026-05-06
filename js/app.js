@@ -59,17 +59,35 @@
         filteredSats.forEach(sat => {
             const T = OrbitalMechanics.period(sat.elements.a);
             const alt = (sat.elements.a - OrbitalMechanics.RE).toFixed(0);
+            const isVisible = sat.visible !== false;
             html += `
-            <div class="sat-item ${hoveredSat === sat.id ? 'active' : ''}" data-id="${sat.id}">
+            <div class="sat-item ${hoveredSat === sat.id ? 'active' : ''} ${!isVisible ? 'hidden-sat' : ''}" data-id="${sat.id}">
                 <div class="sat-color" style="color:${sat.color};background:${sat.color}"></div>
                 <div class="sat-info">
                     <div class="sat-name">${sat.name}</div>
                     <div class="sat-orbit-type">ALT ${alt}km · ${(T/60).toFixed(0)}min</div>
                 </div>
-                <button class="sat-edit-btn" data-id="${sat.id}">✎</button>
+                <div class="sat-actions">
+                    <button class="sat-vis-btn" data-id="${sat.id}" title="${isVisible ? '隐藏' : '显示'}">
+                        ${isVisible ? '👁' : '👁‍🗨'}
+                    </button>
+                    <button class="sat-edit-btn" data-id="${sat.id}">✎</button>
+                </div>
             </div>`;
         });
         el.innerHTML = html;
+
+        el.querySelectorAll('.sat-vis-btn').forEach(btn => {
+            btn.onclick = (e) => {
+                e.stopPropagation();
+                const sat = satellites.find(s => s.id === btn.dataset.id);
+                if (sat) {
+                    sat.visible = sat.visible === false;
+                    SatManager.save(satellites);
+                    buildSidebar();
+                }
+            };
+        });
 
         el.querySelectorAll('.sat-item').forEach(item => {
             item.onmouseenter = () => { hoveredSat = item.dataset.id; };
@@ -144,6 +162,9 @@
                 ctx.fillStyle = '#00f0ff'; ctx.fill(); ctx.restore();
             });
             for (let id in trackCache) {
+                const sat = satellites.find(s => s.id === id);
+                if (sat && sat.visible === false) continue;
+
                 ctx.strokeStyle = hexToRGBA(trackCache[id].color, 0.3);
                 ctx.lineWidth = 1/scale; ctx.beginPath();
                 trackCache[id].points.forEach(p => {
@@ -152,6 +173,8 @@
                 }); ctx.stroke();
             }
             satellites.forEach(sat => {
+                if (sat.visible === false) return;
+
                 const pos = OrbitalMechanics.positionAt(sat.elements, simTime, 0);
                 const px = OrbitalMechanics.latLonToPixel(pos.lat, pos.lon, W, H);
                 const r = OrbitalMechanics.getFootprintRadius(pos.alt) / 360 * W;

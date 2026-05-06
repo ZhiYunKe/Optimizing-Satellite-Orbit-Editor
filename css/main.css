@@ -211,6 +211,43 @@ body::before {
     overflow: hidden;
 }
 
+.sat-item:hover { background: rgba(0, 240, 255, 0.05); }
+.sat-item.active { background: rgba(0, 240, 255, 0.1); border-left: 3px solid var(--accent); }
+
+.sat-color {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    box-shadow: 0 0 8px currentColor;
+}
+
+.sat-info { flex: 1; min-width: 0; }
+.sat-name { font-size: 14px; font-weight: 500; color: #fff; margin-bottom: 2px; }
+.sat-orbit-type { font-size: 11px; color: rgba(255,255,255,0.4); }
+
+.sat-actions { display: flex; gap: 8px; align-items: center; }
+
+.sat-vis-btn, .sat-edit-btn {
+    width: 28px; height: 28px;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 4px;
+    color: rgba(255,255,255,0.6);
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.2s;
+    font-size: 14px;
+}
+
+.sat-vis-btn:hover, .sat-edit-btn:hover {
+    background: rgba(0, 240, 255, 0.2);
+    border-color: var(--accent);
+    color: var(--accent);
+    box-shadow: 0 0 10px rgba(0, 240, 255, 0.3);
+}
+
+.hidden-sat { opacity: 0.5; }
+.hidden-sat .sat-color { filter: grayscale(1); opacity: 0.3; }
+
 /* ---------- Time control (bottom center) ---------- */
 .time-bar {
     position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
