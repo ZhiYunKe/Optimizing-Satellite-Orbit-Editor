@@ -1,0 +1,313 @@
+/* ============================================================
+   卫星星下点轨迹可视化 — 高级科幻美化样式
+   ============================================================ */
+
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&family=Orbitron:wght@400;500;700;900&display=swap');
+
+:root {
+    --bg-deep: #02060f;
+    --bg-panel: rgba(6, 15, 30, 0.65);
+    --bg-panel-hover: rgba(10, 24, 48, 0.8);
+    --accent: #00f0ff;
+    --accent-glow: rgba(0, 240, 255, 0.6);
+    --accent-secondary: #ff0055;
+    --text: #ffffff;
+    --text-dim: #8bacc1;
+    --track-glow: 8px;
+    --border-line: rgba(0, 240, 255, 0.25);
+    --glass-blur: blur(16px);
+    --panel-shadow: 0 8px 32px rgba(0, 0, 0, 0.6), inset 0 0 0 1px rgba(255, 255, 255, 0.05);
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html, body {
+    width: 100%; height: 100%;
+    overflow: hidden;
+    background: var(--bg-deep);
+    font-family: 'Noto Sans SC', system-ui, sans-serif;
+    color: var(--text);
+    user-select: none;
+}
+
+/* ---------- Full-screen canvas ---------- */
+#mapCanvas {
+    position: absolute; inset: 0;
+    width: 100%; height: 100%;
+    display: block;
+}
+
+/* Global Vignette */
+body::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: radial-gradient(circle at center, transparent 30%, rgba(0, 0, 0, 0.6) 100%);
+    z-index: 10;
+}
+
+/* Scanlines overlay */
+body::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(to bottom, rgba(255,255,255,0), rgba(255,255,255,0) 50%, rgba(0,0,0,0.1) 50%, rgba(0,0,0,0.1));
+    background-size: 100% 4px;
+    z-index: 11;
+    opacity: 0.3;
+}
+
+/* ---------- Top Navigation ---------- */
+.top-nav {
+    position: fixed; top: 0; left: 0; right: 0;
+    height: 54px;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 32px;
+    background: linear-gradient(180deg, rgba(2, 6, 15, 0.95) 0%, rgba(2, 6, 15, 0.4) 100%);
+    border-bottom: 1px solid var(--border-line);
+    z-index: 100;
+    backdrop-filter: var(--glass-blur);
+    box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+}
+
+.top-nav::before {
+    content: ''; position: absolute; bottom: -1px; left: 0; width: 300px; height: 1px;
+    background: linear-gradient(90deg, var(--accent), transparent);
+}
+
+.nav-tabs {
+    display: flex; gap: 8px; height: 100%;
+}
+
+.nav-tab {
+    display: flex; align-items: center; gap: 10px;
+    padding: 0 24px; height: 100%;
+    font-size: 14px; font-weight: 500;
+    color: var(--text-dim);
+    text-decoration: none;
+    position: relative;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    cursor: pointer;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+}
+
+.nav-tab .dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--text-dim);
+    transition: all 0.3s;
+}
+
+.nav-tab:hover {
+    color: var(--text);
+    background: rgba(0, 240, 255, 0.05);
+}
+
+.nav-tab:hover .dot { 
+    background: var(--text); 
+    box-shadow: 0 0 8px rgba(255,255,255,0.5);
+}
+
+.nav-tab.active {
+    color: var(--accent);
+    background: linear-gradient(180deg, rgba(0, 240, 255, 0.1) 0%, transparent 100%);
+    text-shadow: 0 0 8px var(--accent-glow);
+}
+
+.nav-tab.active .dot {
+    background: var(--accent);
+    box-shadow: 0 0 10px var(--accent), 0 0 20px var(--accent);
+}
+
+.nav-tab.active::after {
+    content: '';
+    position: absolute; bottom: 0; left: 0; right: 0;
+    height: 2px;
+    background: var(--accent);
+    box-shadow: 0 0 15px var(--accent);
+}
+
+.more-link {
+    font-size: 13px;
+    color: var(--text-dim);
+    text-decoration: none;
+    cursor: pointer;
+    transition: all 0.3s;
+    display: flex; align-items: center; gap: 6px;
+    font-weight: 500;
+    letter-spacing: 1px;
+}
+
+.more-link::after {
+    content: '→';
+    transition: transform 0.3s;
+}
+
+.more-link:hover { 
+    color: var(--accent);
+    text-shadow: 0 0 8px var(--accent-glow);
+}
+
+.more-link:hover::after {
+    transform: translateX(4px);
+}
+
+/* ---------- Left Sidebar ---------- */
+.sidebar {
+    position: fixed; top: 76px; left: 24px;
+    width: 280px;
+    background: var(--bg-panel);
+    border: 1px solid var(--border-line);
+    border-radius: 12px;
+    z-index: 90;
+    overflow: hidden;
+    backdrop-filter: var(--glass-blur);
+    box-shadow: var(--panel-shadow);
+    transition: all 0.3s ease;
+}
+
+.sidebar-header {
+    padding: 12px;
+    border-bottom: 1px solid rgba(0, 240, 255, 0.1);
+    background: rgba(0, 0, 0, 0.2);
+}
+
+.sat-search {
+    width: 100%;
+    padding: 8px 12px;
+    background: rgba(0, 0, 0, 0.4);
+    border: 1px solid rgba(0, 240, 255, 0.2);
+    border-radius: 6px;
+    color: var(--accent);
+    font-size: 13px;
+    outline: none;
+    transition: all 0.3s;
+}
+
+.sat-search:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 10px var(--accent-glow);
+}
+
+.sidebar-title {
+    padding: 12px 20px 8px;
+    font-size: 12px; font-weight: 700;
+    color: var(--text-dim);
+    letter-spacing: 2px;
+    font-family: 'Orbitron', monospace;
+    display: flex; align-items: center; gap: 8px;
+}
+
+.sat-item {
+    display: flex; align-items: center; gap: 12px;
+    padding: 12px 20px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    position: relative;
+    overflow: hidden;
+}
+
+/* ---------- Time control (bottom center) ---------- */
+.time-bar {
+    position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
+    display: flex; align-items: center; gap: 20px;
+    background: var(--bg-panel);
+    border: 1px solid var(--border-line);
+    border-radius: 12px;
+    padding: 10px 24px;
+    z-index: 90;
+    backdrop-filter: var(--glass-blur);
+    box-shadow: var(--panel-shadow);
+    width: calc(100% - 600px);
+    max-width: 900px;
+}
+
+.time-controls {
+    display: flex; gap: 10px;
+}
+
+.time-slider-wrap {
+    flex: 1;
+    display: flex;
+    align-items: center;
+}
+
+.time-slider {
+    -webkit-appearance: none;
+    width: 100%;
+    height: 4px;
+    border-radius: 2px;
+    background: rgba(0, 240, 255, 0.1);
+    outline: none;
+    cursor: pointer;
+}
+
+.time-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 14px; height: 14px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 10px var(--accent-glow);
+    cursor: pointer;
+}
+
+.time-btn {
+    width: 32px; height: 32px;
+    border-radius: 6px;
+    border: 1px solid rgba(255,255,255,0.1);
+    background: rgba(0,0,0,0.3);
+    color: var(--text);
+    font-size: 14px;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.2s;
+}
+
+.time-btn:hover {
+    background: rgba(0, 240, 255, 0.15);
+    border-color: var(--accent);
+    color: var(--accent);
+}
+
+.time-btn.active {
+    background: var(--accent);
+    color: #000;
+}
+
+.time-display {
+    font-family: 'Orbitron', monospace;
+    font-size: 16px; font-weight: 700;
+    color: var(--text);
+    min-width: 90px;
+    text-align: center;
+    letter-spacing: 1px;
+}
+
+.speed-label {
+    font-size: 12px; font-weight: 700;
+    color: var(--accent);
+    font-family: 'Orbitron', monospace;
+    background: rgba(0, 240, 255, 0.1);
+    padding: 2px 8px;
+    border-radius: 4px;
+    border: 1px solid rgba(0, 240, 255, 0.3);
+}
+
+/* Scrollbar styling for sidebar if needed */
+::-webkit-scrollbar {
+    width: 6px;
+}
+::-webkit-scrollbar-track {
+    background: rgba(0,0,0,0.2);
+}
+::-webkit-scrollbar-thumb {
+    background: rgba(0, 240, 255, 0.3);
+    border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+    background: var(--accent);
+}

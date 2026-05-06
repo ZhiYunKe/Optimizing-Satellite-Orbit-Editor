@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>轨道参数编辑器</title>
+    <meta name="description" content="卫星轨道六要素编辑器 — 修改轨道参数实时同步到主视图">
+    <link rel="stylesheet" href="css/editor.css">
+</head>
+<body>
+
+<!-- Header -->
+<header class="editor-header">
+    <div class="header-left">
+        <a class="back-btn" href="index.html">← 返回主视图</a>
+        <span class="editor-title">轨道参数编辑器</span>
+    </div>
+    <div class="header-center">
+        <select class="sat-selector" id="satSelector"></select>
+        <button class="action-btn add-btn" id="btnAddSat" title="添加新卫星">+</button>
+        <button class="action-btn del-btn" id="btnDelSat" title="删除当前卫星">×</button>
+    </div>
+</header>
+
+<!-- Main Body -->
+<div class="editor-body">
+    <!-- Left: Parameters -->
+    <div class="params-panel">
+        <div class="section-title">KEPLERIAN ELEMENTS · 开普勒六要素</div>
+
+        <!-- Semi-major axis -->
+        <div class="param-row" id="row-a">
+            <div class="param-label">
+                <span class="param-name">半长轴</span>
+                <span class="param-symbol">a (Semi-major Axis)</span>
+            </div>
+            <input type="range" class="param-slider" id="slider-a" min="6571" max="42164" step="10">
+            <input type="number" class="param-input" id="input-a" min="6571" max="42164" step="10">
+            <span class="param-unit">km</span>
+        </div>
+
+        <!-- Eccentricity -->
+        <div class="param-row" id="row-e">
+            <div class="param-label">
+                <span class="param-name">偏心率</span>
+                <span class="param-symbol">e (Eccentricity)</span>
+            </div>
+            <input type="range" class="param-slider" id="slider-e" min="0" max="0.9" step="0.001">
+            <input type="number" class="param-input" id="input-e" min="0" max="0.9" step="0.001">
+            <span class="param-unit">—</span>
+        </div>
+
+        <!-- Inclination -->
+        <div class="param-row" id="row-i">
+            <div class="param-label">
+                <span class="param-name">轨道倾角</span>
+                <span class="param-symbol">i (Inclination)</span>
+            </div>
+            <input type="range" class="param-slider" id="slider-i" min="0" max="180" step="0.1">
+            <input type="number" class="param-input" id="input-i" min="0" max="180" step="0.1">
+            <span class="param-unit">°</span>
+        </div>
+
+        <!-- RAAN -->
+        <div class="param-row" id="row-raan">
+            <div class="param-label">
+                <span class="param-name">升交点赤经</span>
+                <span class="param-symbol">Ω (RAAN)</span>
+            </div>
+            <input type="range" class="param-slider" id="slider-raan" min="0" max="360" step="0.1">
+            <input type="number" class="param-input" id="input-raan" min="0" max="360" step="0.1">
+            <span class="param-unit">°</span>
+        </div>
+
+        <!-- Argument of periapsis -->
+        <div class="param-row" id="row-argp">
+            <div class="param-label">
+                <span class="param-name">近地点幅角</span>
+                <span class="param-symbol">ω (Arg. of Periapsis)</span>
+            </div>
+            <input type="range" class="param-slider" id="slider-argp" min="0" max="360" step="0.1">
+            <input type="number" class="param-input" id="input-argp" min="0" max="360" step="0.1">
+            <span class="param-unit">°</span>
+        </div>
+
+        <!-- True anomaly -->
+        <div class="param-row" id="row-nu0">
+            <div class="param-label">
+                <span class="param-name">真近点角</span>
+                <span class="param-symbol">ν (True Anomaly)</span>
+            </div>
+            <input type="range" class="param-slider" id="slider-nu0" min="0" max="360" step="0.1">
+            <input type="number" class="param-input" id="input-nu0" min="0" max="360" step="0.1">
+            <span class="param-unit">°</span>
+        </div>
+
+        <!-- Color -->
+        <div class="color-row">
+            <div class="param-label">
+                <span class="param-name">轨迹颜色</span>
+            </div>
+            <input type="color" class="color-input" id="colorPicker">
+            <div class="color-preview" id="colorPreview"></div>
+        </div>
+
+        <!-- Presets -->
+        <div class="presets-section">
+            <div class="section-title">ORBIT PRESETS · 轨道预设</div>
+            <div class="presets-grid" id="presetsGrid"></div>
+        </div>
+    </div>
+
+    <!-- Right: Preview -->
+    <div class="preview-panel">
+        <!-- Ground track preview -->
+        <div class="preview-card">
+            <div class="preview-title">GROUND TRACK · 星下点轨迹</div>
+            <div class="preview-canvas-wrap">
+                <canvas id="trackPreview" class="preview-canvas" width="384" height="192"></canvas>
+            </div>
+        </div>
+
+        <!-- Orbit shape preview -->
+        <div class="preview-card">
+            <div class="preview-title">ORBIT SHAPE · 轨道形状</div>
+            <div class="preview-canvas-wrap">
+                <canvas id="orbitPreview" class="preview-canvas" width="384" height="384"></canvas>
+            </div>
+        </div>
+
+        <!-- Orbital info -->
+        <div class="preview-card">
+            <div class="preview-title">ORBITAL DATA · 轨道数据</div>
+            <div class="orbital-info">
+                <div class="info-grid" id="orbitalInfo"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="js/orbital.js"></script>
+<script src="js/editor.js"></script>
+</body>
+</html>
